@@ -37,7 +37,7 @@ type
     constructor Create(Msg : String; DataType : TTraceFlag); overload;
     constructor Create(obj : TTraceObject); overload;
   end;
-  
+
 
   TMDOCustomSQLMonitor = class;
 
@@ -61,7 +61,7 @@ type
     procedure Release;
     property Handle: HWND read FHWnd write FHWnd;
   end;
-  
+
   TMDOSQLMonitor = class (TMDOCustomSQLMonitor)
   published
     property Enabled;
@@ -69,12 +69,7 @@ type
     property TraceFlags;
   end;
 
-{$IFDEF MDO_DELPHI5}
-  IIBSQLMonitorHook = interface (IUnknown)
-{$ENDIF}
-{$IFDEF MDO_DELPHI6_UP}
-  IIBSQLMonitorHook = interface (IInterface)
-{$ENDIF}
+IIBSQLMonitorHook = interface (IInterface)
     ['{CF65434C-9B75-4298-BA7E-E6B85B3C769D}']
     procedure DBConnect(db: TMDODatabase);
     procedure DBDisconnect(db: TMDODatabase);
@@ -102,7 +97,7 @@ type
     property Enabled: Boolean read GetEnabled write SetEnabled;
     property TraceFlags: TTraceFlags read GetTraceFlags write SetTraceFlags;
   end;
-  
+
 
 function MonitorHook: IIBSQLMonitorHook;
 procedure EnableMonitoring;
@@ -230,7 +225,7 @@ var
   FWriteFinishedEvent,
   FReadEvent,
   FReadFinishedEvent : THandle;
-  FBuffer : PChar;
+  FBuffer : PAnsiChar;
   FMonitorCount,
   FReaderCount,
   FTraceDataType,
@@ -363,20 +358,20 @@ var
     if result = 0 then
       MDOError(mdoeCannotCreateSharedResource, [GetLastError]);
   end;
-  
+
 begin
   { Setup Secureity so anyone can connect to the MMF/Mutex/Events.  This is
     needed when MDO is used in a Service. }
-  
+
   InitializeSecurityDescriptor(@Sd,SECURITY_DESCRIPTOR_REVISION);
   SetSecurityDescriptorDacl(@Sd,true,nil,false);
   Sa.nLength := SizeOf(Sa);
   Sa.lpSecurityDescriptor := @Sd;
   Sa.bInheritHandle := true;
-  
+
   FSharedBuffer := CreateFileMapping($FFFFFFFF, @sa, PAGE_READWRITE,
                        0, cMonitorHookSize, PChar(MonitorHookNames[1]));
-  
+
   if GetLastError = ERROR_ALREADY_EXISTS then
   begin
     FSharedBuffer := OpenFileMapping(FILE_MAP_ALL_ACCESS, false, PChar(MonitorHookNames[1]));
@@ -386,10 +381,10 @@ begin
     if FBuffer = nil then
       MDOError(mdoeCannotCreateSharedResource, [GetLastError]);
     FMonitorCount := PInteger(FBuffer + cMonitorHookSize - SizeOf(Integer));
-    FReaderCount := PInteger(PChar(FMonitorCount) - SizeOf(Integer));
-    FTraceDataType := PInteger(PChar(FReaderCount) - SizeOf(Integer));
-    FTimeStamp := PDateTime(PChar(FTraceDataType) - SizeOf(TDateTime));
-    FBufferSize := PInteger(PChar(FTimeStamp) - SizeOf(Integer));
+    FReaderCount := PInteger(PAnsiChar(FMonitorCount) - SizeOf(Integer)); // Alterado para PAnsiChar
+    FTraceDataType := PInteger(PAnsiChar(FReaderCount) - SizeOf(Integer)); // Alterado para PAnsiChar
+    FTimeStamp := PDateTime(PAnsiChar(FTraceDataType) - SizeOf(TDateTime)); // Alterado para PAnsiChar
+    FBufferSize := PInteger(PAnsiChar(FTimeStamp) - SizeOf(Integer)); // Alterado para PAnsiChar
     FWriteLock := OpenMutex(MUTEX_ALL_ACCESS, False, PChar(MonitorHookNames[0]));
     FWriteEvent := OpenLocalEvent(2);
     FWriteFinishedEvent := OpenLocalEvent(3);
@@ -855,19 +850,15 @@ end;
 procedure TWriterThread.WriteToBuffer;
 var
   i, len: Integer;
-  Text: string;
+  Text: AnsiString; // Alterado de string para AnsiString
 begin
   Lock;
   try
-    { If there are no monitors throw out the message
-      The alternative is to have messages queue up until a
-      monitor is ready.}
-  
     if FMonitorCount^ = 0 then
       Synchronize(RemoveFromList)
     else
     begin
-      Text := TTraceObject(FMsgs[0]).FMsg;
+      Text := AnsiString(TTraceObject(FMsgs[0]).FMsg); // Conversão explícita para ANSI
       i := 1;
       len := Length(Text);
       while (len > 0) do begin
@@ -876,12 +867,10 @@ begin
           FTraceDataType^ := Integer(TTraceObject(FMsgs[0]).FDataType);
           FTimeStamp^ := TTraceObject(FMsgs[0]).FTimeStamp;
           FBufferSize^ := Min(len, cMaxBufferSize);
-          Move(Text[i], FBuffer[0], FBufferSize^);
+          Move(Text[i], FBuffer[0], FBufferSize^); // Agora move os bytes ANSI corretamente
           Inc(i, cMaxBufferSize);
           Dec(len, cMaxBufferSize);
         finally
-          {Do this in the main thread so the main thread
-          adds and deletes}
           Synchronize(RemoveFromList);
           EndWrite;
         end;
