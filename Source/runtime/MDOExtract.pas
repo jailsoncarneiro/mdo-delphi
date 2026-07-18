@@ -422,7 +422,7 @@ begin
         FieldType := qryTables.FieldByName('RDB$FIELD_TYPE').AsInteger;
         FieldScale := qryTables.FieldByName('RDB$FIELD_SCALE').AsInteger;
         if not ((Copy(qryTables.FieldByName('RDB$FIELD_NAME1').AsString, 1, 4) = 'RDB$') and
-          (qryTables.FieldByName('RDB$FIELD_NAME1').AsString[5] in ['0'..'9'])) and
+          (CharInSet(qryTables.FieldByName('RDB$FIELD_NAME1').AsString[5], ['0'..'9']))) and
           (qryTables.FieldByName('RDB$SYSTEM_FLAG').AsInteger <> 1) then
         begin
           Column := Column + QuoteIdentifier(FDatabase.SQLDialect, qryTables.FieldByName('RDB$FIELD_NAME1').AsString);
@@ -1659,7 +1659,7 @@ begin
       FieldName := qryDomains.FieldByName('RDB$FIELD_NAME').AsString;
       { Skip over artifical domains }
       if (Pos('RDB$',FieldName) = 1) and
-         (FieldName[5] in ['0'..'9']) and
+         (CharInSet(FieldName[5], ['0'..'9'])) and
          (qryDomains.FieldByName('RDB$SYSTEM_FLAG').AsInteger <> 1) then
       begin
         qryDomains.Next;
@@ -2135,9 +2135,9 @@ begin
     begin
       GenName := qryGenerator.FieldByName('RDB$GENERATOR_NAME').AsString;
       if ((Pos('RDB$',GenName) = 1) and
-         (GenName[5] in ['0'..'9'])) or
+         (CharInSet(GenName[5], ['0'..'9']))) or
          ((Pos('SQL$',GenName) = 1) and
-         (GenName[5] in ['0'..'9'])) then
+         (CharInSet(GenName[5], ['0'..'9']))) then
       begin
         qryGenerator.Next;
         continue;

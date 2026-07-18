@@ -788,7 +788,7 @@ end;
 
 function TMDOTable.GetCurrentDBKey: TFBDBKey;
 var
-  Buf: PChar;
+  Buf: TRecordBuffer;
 begin
   CheckActive;
   buf := GetActiveBuf;
@@ -1286,7 +1286,7 @@ function TMDOTable.PSGetDefaultOrder: TIndexDef;
         if IdxType in IndexDefs[i].Options then
         try
           Result := IndexDefs[i];
-          GetFieldList(nil, Result.Fields);
+          GetFieldList(TList(nil), Result.Fields);
           break;
         except
           Result := nil;
@@ -1305,7 +1305,7 @@ begin
     else if IndexFieldNames <> '' then
       DefIdx := IndexDefs.FindIndexForFields(IndexFieldNames);
     if Assigned(DefIdx) then
-      GetFieldList(nil, DefIdx.Fields);
+      GetFieldList(TList(nil), DefIdx.Fields);
   except
     DefIdx := nil;
   end;

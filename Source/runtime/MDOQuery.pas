@@ -365,14 +365,9 @@ begin
         ftInteger:
           SQLParams[i].AsLong := Params[i].AsInteger;
         ftLargeInt:
-        {$IFDEF MDO_DELPHI5}
-          SQLParams[i].AsInt64 := StrToInt64(Params[i].Value);
-        {$ENDIF}
-        {$IFDEF MDO_DELPHI6_UP}
           SQLParams[i].AsInt64 := Params[i].Value;
-        {$ENDIF}
         ftFloat:
-         SQLParams[i].AsDouble := Params[i].AsFloat;
+          SQLParams[i].AsDouble := Params[i].AsFloat;
         ftBCD, ftCurrency:
           SQLParams[i].AsCurrency := Params[i].AsCurrency;
         ftDate:

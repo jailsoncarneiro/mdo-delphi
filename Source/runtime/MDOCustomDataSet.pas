@@ -92,7 +92,7 @@ type
 
   TMDOStringField = class (TStringField)
   public
-    constructor create(AOwner: TComponent); override;
+    constructor Create(AOwner: TComponent); override;
     class procedure CheckTypeSize(Value: Integer); override;
     function GetAsString: string; override;
     function GetAsVariant: Variant; override;
@@ -178,7 +178,7 @@ type
     FBlobCacheOffset: Integer;
     FBlobStreamList: TList;
     FBPos: DWord;
-    FBufferCache: PChar;
+    FBufferCache: PAnsiChar;
     FBufferChunks: Integer;
     FBufferChunkSize: Integer;
     FCachedUpdates: Boolean;
@@ -190,18 +190,18 @@ type
     FDeletedRecords: Long;
     FDidActivate: Boolean;
     FFBLoaded: Boolean;
-    FFilterBuffer: PChar;
+    FFilterBuffer: TRecordBuffer;
     FForcedRefresh: Boolean;
     FGeneratorLink: TMDOGeneratorLink;
     FInternalPrepared: Boolean;
     FLoadDefaults: Boolean;
     FMappedFieldPosition: array of Integer;
-    FModelBuffer: PChar;
+    FModelBuffer: TRecordBuffer;
     FNeedsRefresh: Boolean;
     FOBEnd: DWord;
     FOBPos: DWord;
-    FOldBuffer: PChar;
-    FOldBufferCache: PChar;
+    FOldBuffer: TRecordBuffer;
+    FOldBufferCache: PAnsiChar;
     FOldCacheSize: Integer;
     FOnUpdateError: TMDOUpdateErrorEvent;
     FOnUpdateRecord: TMDOUpdateRecordEvent;
@@ -223,7 +223,7 @@ type
     FUpdatesPending: Boolean;
     function AdjustCurrentRecord(Buffer: Pointer; GetMode: TGetMode): 
             TGetResult;
-    function AdjustPosition(FCache: PChar; Offset: DWORD; Origin: Integer): 
+    function AdjustPosition(FCache: PAnsiChar; Offset: DWORD; Origin: Integer):
             Integer;
     procedure AdjustRecordOnInsert(Buffer: Pointer);
     function CanDelete: Boolean;
@@ -240,7 +240,7 @@ type
     procedure DoDatabaseFree(Sender: TObject);
     procedure DoTransactionFree(Sender: TObject);
     procedure FetchCurrentRecordToBuffer(Qry: TMDOSQL; RecordNumber: Integer; 
-            Buffer: PChar);
+            Buffer: TRecordBuffer);
     function GetDatabase: TMDODataBase;
     function GetDBHandle: PISC_DB_HANDLE;
     function GetDeleteSQL: TStrings;
@@ -254,19 +254,19 @@ type
     function GetTransaction: TMDOTransaction;
     function GetTRHandle: PISC_TR_HANDLE;
     procedure InternalDeleteRecord(Qry: TMDOSQL; Buff: Pointer); virtual;
-    function InternalGetRecord(Buffer: PChar; GetMode: TGetMode; DoCheck: 
+    function InternalGetRecord(Buffer: TRecordBuffer; GetMode: TGetMode; DoCheck:
             Boolean): TGetResult; virtual;
     function InternalLocate(const KeyFields: string; const KeyValues: Variant; 
             Options: TLocateOptions): Boolean; virtual;
     procedure InternalPostRecord(Qry: TMDOSQL; Buff: Pointer); virtual;
     procedure InternalRevertRecord(RecordNumber: Integer); virtual;
-    function IsVisible(Buffer: PChar): Boolean;
-    procedure ReadCache(FCache: PChar; Offset: DWORD; Origin: Integer; Buffer:
-            PChar);
-    procedure ReadRecordCache(RecordNumber: Integer; Buffer: PChar; 
+    function IsVisible(Buffer: TRecordBuffer): Boolean;
+    procedure ReadCache(FCache: PAnsiChar; Offset: DWORD; Origin: Integer; Buffer:
+            TRecordBuffer);
+    procedure ReadRecordCache(RecordNumber: Integer; Buffer: TRecordBuffer;
             ReadOldBuffer: Boolean);
     procedure RefreshParams;
-    procedure SaveOldBuffer(Buffer: PChar);
+    procedure SaveOldBuffer(Buffer: TRecordBuffer);
     procedure SetBufferChunks(Value: Integer);
     procedure SetDatabase(Value: TMDODataBase);
     procedure SetDeleteSQL(Value: TStrings);
@@ -281,17 +281,17 @@ type
     procedure SetUpdateObject(Value: TMDODataSetUpdateObject);
     procedure SetUpdateRecordTypes(Value: TMDOUpdateRecordTypes);
     procedure SQLChanging(Sender: TObject); virtual;
-    procedure WriteCache(FCache: PChar; Offset: DWORD; Origin: Integer; Buffer:
-            PChar);
-    procedure WriteRecordCache(RecordNumber: Integer; Buffer: PChar);
+    procedure WriteCache(FCache: PAnsiChar; Offset: DWORD; Origin: Integer; Buffer:
+            TRecordBuffer);
+    procedure WriteRecordCache(RecordNumber: Integer; Buffer: TRecordBuffer);
   protected
     procedure ActivateConnection;
     function ActivateTransaction: Boolean;
-    function AllocRecordBuffer: PChar; override;
+    function AllocRecordBuffer: TRecordBuffer; override;
     procedure CheckDatasetClosed;
     procedure CheckDatasetOpen;
     procedure CheckNotUniDirectional;
-    procedure ClearCalcFields(Buffer: PChar); override;
+    procedure ClearCalcFields(Buffer: TRecordBuffer); override;
     function ConstraintsStored: Boolean;
     procedure DeactivateTransaction;
     procedure Disconnect; virtual;
@@ -299,19 +299,19 @@ type
     procedure DoBeforeEdit; override;
     procedure DoBeforeInsert; override;
     procedure DoOnNewRecord; override;
-    procedure FreeRecordBuffer(var Buffer: PChar); override;
-    function GetActiveBuf: PChar;
-    procedure GetBookmarkData(Buffer: PChar; Data: Pointer); override;
-    function GetBookmarkFlag(Buffer: PChar): TBookmarkFlag; override;
+    procedure FreeRecordBuffer(var Buffer: TRecordBuffer); override;
+    function GetActiveBuf: TRecordBuffer;
+    procedure GetBookmarkData(Buffer: TRecordBuffer; Data: Pointer); override;
+    function GetBookmarkFlag(Buffer: TRecordBuffer): TBookmarkFlag; override;
     function GetCanModify: Boolean; override;
     function GetDataSource: TDataSource; override;
     function GetFieldClass(FieldType: TFieldType): TFieldClass; override;
     function GetRecNo: Integer; override;
-    function GetRecord(Buffer: PChar; GetMode: TGetMode; DoCheck: Boolean): 
+    function GetRecord(Buffer: TRecordBuffer; GetMode: TGetMode; DoCheck: Boolean):
             TGetResult; override;
     function GetRecordCount: Integer; override;
     function GetRecordSize: Word; override;
-    procedure InitRecord(Buffer: PChar); override;
+    procedure InitRecord(Buffer: TRecordBuffer); override;
     procedure InternalAddRecord(Buffer: Pointer; Append: Boolean); override;
     procedure InternalBatchInput(InputObject: TMDOBatchInput); virtual;
     procedure InternalBatchOutput(OutputObject: TMDOBatchOutput); virtual;
@@ -325,7 +325,7 @@ type
     procedure InternalGotoBookmark(Bookmark: Pointer); override;
     procedure InternalHandleException; override;
     procedure InternalInitFieldDefs; override;
-    procedure InternalInitRecord(Buffer: PChar); override;
+    procedure InternalInitRecord(Buffer: TRecordBuffer); override;
     procedure InternalInsert; override;
     procedure InternalLast; override;
     procedure InternalOpen; override;
@@ -335,14 +335,14 @@ type
     procedure InternalRefreshRow; virtual;
     procedure InternalSetFieldData(Field: TField; Buffer: Pointer); virtual;
     procedure InternalSetParamsFromCursor; virtual;
-    procedure InternalSetToRecord(Buffer: PChar); override;
+    procedure InternalSetToRecord(Buffer: TRecordBuffer); override;
     procedure InternalUnPrepare; virtual;
     function IsCursorOpen: Boolean; override;
     procedure PSEndTransaction(Commit: Boolean); override;
     function PSExecuteStatement(const ASQL: string; AParams: TParams; 
             ResultSet: Pointer = nil): Integer; override;
     function PSGetQuoteChar: string; override;
-    function PsGetTableName: string; override;
+    function PSGetTableName: string; override;
     function PSGetUpdateException(E: Exception; Prev: EUpdateError):
             EUpdateError; override;
     function PSInTransaction: Boolean; override;
@@ -353,8 +353,8 @@ type
     function PSUpdateRecord(UpdateKind: TUpdateKind; Delta: TDataSet): Boolean;
             override;
     procedure ReQuery;
-    procedure SetBookmarkData(Buffer: PChar; Data: Pointer); override;
-    procedure SetBookmarkFlag(Buffer: PChar; Value: TBookmarkFlag); override;
+    procedure SetBookmarkData(Buffer: TRecordBuffer; Data: Pointer); override;
+    procedure SetBookmarkFlag(Buffer: TRecordBuffer; Value: TBookmarkFlag); override;
     procedure SetCachedUpdates(Value: Boolean);
     procedure SetDataSource(Value: TDataSource);
     procedure SetFieldData(Field : TField; Buffer : Pointer); overload;
@@ -410,7 +410,7 @@ type
     function CreateBlobStream(Field: TField; Mode: TBlobStreamMode): TStream; 
             override;
     procedure FetchAll;
-    function GetCurrentRecord(Buffer: PChar): Boolean; override;
+    function GetCurrentRecord(Buffer: TRecordBuffer): Boolean; override;
     function GetFieldData(FieldNo: Integer; Buffer: Pointer): Boolean; overload;
             override;
     function GetFieldData(Field : TField; Buffer : Pointer): Boolean; overload; 
@@ -558,16 +558,16 @@ type
   
 const
 
-DefaultFieldClasses: array[TFieldType] of TFieldClass = (
-    nil,                { ftUnknown }
-    TMDOStringField,    { ftString }
+MDOFieldClasses: array[TFieldType] of TFieldClass = (
+    TStringField,       { ftUnknown }
+    TStringField,       { ftString }
     TSmallintField,     { ftSmallint }
     TIntegerField,      { ftInteger }
     TWordField,         { ftWord }
     TBooleanField,      { ftBoolean }
     TFloatField,        { ftFloat }
     TCurrencyField,     { ftCurrency }
-    TMDOBCDField,       { ftBCD }
+    TBCDField,          { ftBCD }
     TDateField,         { ftDate }
     TTimeField,         { ftTime }
     TDateTimeField,     { ftDateTime }
@@ -577,36 +577,41 @@ DefaultFieldClasses: array[TFieldType] of TFieldClass = (
     TBlobField,         { ftBlob }
     TMemoField,         { ftMemo }
     TGraphicField,      { ftGraphic }
-    TBlobField,         { ftFmtMemo }
+    TMemoField,         { ftFmtMemo }
     TBlobField,         { ftParadoxOle }
     TBlobField,         { ftDBaseOle }
     TBlobField,         { ftTypedBinary }
-    nil,                { ftCursor }
+    TStringField,       { ftCursor }
     TStringField,       { ftFixedChar }
-    nil,                {TWideStringField } { ftWideString }
-    TLargeIntField,     { ftLargeInt }
+    TWideStringField,   { ftWideString }
+    TLargeintField,     { ftLargeInt }
     TADTField,          { ftADT }
     TArrayField,        { ftArray }
     TReferenceField,    { ftReference }
-    TDataSetField,     { ftDataSet }
+    TDataSetField,      { ftDataSet }
     TBlobField,         { ftOraBlob }
-    TMemoField,         { ftOraClob }
+    TBlobField,         { ftOraClob }
     TVariantField,      { ftVariant }
     TInterfaceField,    { ftInterface }
     TIDispatchField,    { ftIDispatch }
-    TGuidField          { ftGuid }
-  {$IFDEF MDO_DELPHI6_UP}
-    , TDateTimeField    { ftTimeStamp }
-    , TMDOBCDField      { ftFMTBcd }
-  {$ENDIF}
-  {$IFDEF MDO_DELPHI2006}
-    , nil //ftFixedWideChar
-    , nil //ftWideMemo
-    , nil //ftOraTimeStamp
-    , nil //ftOraInterval)
-  {$ENDIF}
-
-    );
+    TGuidField,         { ftGuid }
+    TDateTimeField,     { ftTimeStamp }
+    TMDOBCDField,       { ftFMTBcd }
+    TWideStringField,   { ftFixedWideChar }
+    TWideMemoField,     { ftWideMemo }
+    nil,                { ftOraTimeStamp }
+    nil,                { ftOraInterval }
+    TLongWordField,     { ftLongWord }
+    TShortintField,     { ftShortint }
+    TByteField,         { ftByte }
+    TExtendedField,     { ftExtended }
+    nil,                { ftConnection }
+    nil,                { ftParams }
+    nil,                { ftStream }
+    nil,                { ftTimeStampOffset }
+    nil,                { ftObject }
+    TSingleField        { ftSingle }
+  );
 
 
 var
@@ -614,7 +619,7 @@ var
 
 implementation
 
-uses MDOIntf, MDOQuery;
+uses MDOIntf, MDOQuery, System.Variants, Data.FmtBcd;
 
 type
 
@@ -639,7 +644,7 @@ type
 {
 ******************************* TMDOStringField ********************************
 }
-constructor TMDOStringField.create(AOwner: TComponent);
+constructor TMDOStringField.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
 end;
@@ -663,17 +668,17 @@ end;
 
 function TMDOStringField.GetValue(var Value: string): Boolean;
 var
-  Buffer: PChar;
+  Buffer: PAnsiChar; // Alterado de PChar para PAnsiChar
 begin
   Buffer := nil;
   MDOAlloc(Buffer, 0, Size + 1);
   try
-    Result := GetData(Buffer);
+    Result := GetData(TRecordBuffer(Buffer)); // Cast necessário para satisfazer o TRecordBuffer (PByte) do GetData
     if Result then
     begin
-      Value := string(Buffer);
-      if Transliterate and (Value <> '') then
-        DataSet.Translate(PChar(Value), PChar(Value), False);
+      if Transliterate and (Buffer^ <> #0) then
+        DataSet.Translate(Buffer, Buffer, False);
+      Value := string(Buffer); // Conversão correta e segura de ANSI para Unicode
     end
   finally
     FreeMem(Buffer);
@@ -682,15 +687,17 @@ end;
 
 procedure TMDOStringField.SetAsString(const Value: string);
 var
-  Buffer: PChar;
+  Buffer: PAnsiChar; // Mude de PChar para PAnsiChar
+  AnsiVal: AnsiString;
 begin
   Buffer := nil;
+  AnsiVal := AnsiString(Value);
   MDOAlloc(Buffer, 0, Size + 1);
   try
-    StrLCopy(Buffer, PChar(Value), Size);
-    if Transliterate then
+    StrLCopy(Buffer, PAnsiChar(AnsiVal), Size);
+    if Transliterate and (Buffer^ <> #0) then
       DataSet.Translate(Buffer, Buffer, True);
-    SetData(Buffer);
+    SetData(TRecordBuffer(Buffer)); // Cast para TRecordBuffer
   finally
     FreeMem(Buffer);
   end;
@@ -917,7 +924,7 @@ begin
   result := grOK;
 end;
 
-function TMDOCustomDataSet.AdjustPosition(FCache: PChar; Offset: DWORD; Origin: 
+function TMDOCustomDataSet.AdjustPosition(FCache: PAnsiChar; Offset: DWORD; Origin:
         Integer): Integer;
 var
   OldCacheSize: Integer;
@@ -961,7 +968,7 @@ begin
     end;
 end;
 
-function TMDOCustomDataSet.AllocRecordBuffer: PChar;
+function TMDOCustomDataSet.AllocRecordBuffer: TRecordBuffer;
 begin
   result := nil;
   MDOAlloc(result, FRecordBufferSize, FRecordBufferSize);
@@ -970,7 +977,7 @@ end;
 
 procedure TMDOCustomDataSet.ApplyUpdates;
 var
-  CurBookmark: string;
+  CurBookmark: TBookmark;
   Buffer: PRecordData;
   CurUpdateTypes: TMDOUpdateRecordTypes;
   UpdateAction: TMDOUpdateAction;
@@ -1244,7 +1251,7 @@ begin
   FBlobStreamList.Pack;
 end;
 
-procedure TMDOCustomDataSet.ClearCalcFields(Buffer: PChar);
+procedure TMDOCustomDataSet.ClearCalcFields(Buffer: TRecordBuffer);
 begin
   FillChar(Buffer[FRecordSize], CalcFieldsSize, 0);
 end;
@@ -1289,7 +1296,7 @@ function TMDOCustomDataSet.CreateBlobStream(Field: TField; Mode:
 var
   pb: PBlobDataArray;
   fs: TMDOBlobStream;
-  Buff: PChar;
+  Buff: TRecordBuffer;
   bTr, bDB: Boolean;
 begin
   Buff := GetActiveBuf;
@@ -1399,7 +1406,7 @@ begin
   Buff := PRecordData(GetActiveBuf);
   if FCachedUpdates and
     (Buff^.rdCachedUpdateStatus in [cusUnmodified]) then
-    SaveOldBuffer(PChar(Buff));
+    SaveOldBuffer(TRecordBuffer(Buff));
   inherited DoBeforeDelete;
 end;
 
@@ -1416,7 +1423,7 @@ begin
   if not Assigned(FUpdateObject) and not FQModify.Prepared then
     FQModify.Prepare;
   if FCachedUpdates and (Buff^.rdCachedUpdateStatus in [cusUnmodified, cusInserted]) then
-    SaveOldBuffer(PChar(Buff));
+    SaveOldBuffer(TRecordBuffer(Buff));
   CopyRecordBuffer(GetActiveBuf, FOldBuffer);
   inherited DoBeforeEdit;
 end;
@@ -1547,7 +1554,7 @@ end;
 procedure TMDOCustomDataSet.FetchAll;
 var
   SetCursor: Boolean;
-  CurBookmark: string;
+  CurBookmark: TBookmark;
 begin
   SetCursor := (GetCurrentThreadID = MainThreadID) and (Screen.Cursor = crDefault);
   if SetCursor then
@@ -1570,7 +1577,7 @@ begin
 end;
 
 procedure TMDOCustomDataSet.FetchCurrentRecordToBuffer(Qry: TMDOSQL;
-        RecordNumber: Integer; Buffer: PChar);
+        RecordNumber: Integer; Buffer: TRecordBuffer);
 var
   p: PRecordData;
   pbd: PBlobDataArray;
@@ -1598,7 +1605,7 @@ begin
   
   { Load up the fields }
   FieldsLoaded := FQSelect.Current.Count;
-  j := 1;
+//  j := 1;
   for i := 0 to Qry.Current.Count - 1 do
   begin
     if (Qry = FQSelect) then
@@ -1738,50 +1745,50 @@ begin
       end;
     end;
   end;
-  WriteRecordCache(RecordNumber, PChar(p));
+  WriteRecordCache(RecordNumber, TRecordBuffer(p));
 end;
 
-procedure TMDOCustomDataSet.FreeRecordBuffer(var Buffer: PChar);
+procedure TMDOCustomDataSet.FreeRecordBuffer(var Buffer: TRecordBuffer);
 begin
   FreeMem(Buffer);
   Buffer := nil;
 end;
 
-function TMDOCustomDataSet.GetActiveBuf: PChar;
+function TMDOCustomDataSet.GetActiveBuf: TRecordBuffer;
 begin
   case State of
     dsBrowse:
       if IsEmpty then
         result := nil
       else
-        result := ActiveBuffer;
+        result := TRecordBuffer(ActiveBuffer);
     dsEdit, dsInsert:
-      result := ActiveBuffer;
+      result := TRecordBuffer(ActiveBuffer);
     dsCalcFields:
-      result := CalcBuffer;
+      result := TRecordBuffer(CalcBuffer);
     dsFilter:
-      result := FFilterBuffer;
+      result := TRecordBuffer(FFilterBuffer);
     dsNewValue:
-      result := ActiveBuffer;
+      result := TRecordBuffer(ActiveBuffer);
     dsOldValue:
       if (PRecordData(ActiveBuffer)^.rdRecordNumber =
         PRecordData(FOldBuffer)^.rdRecordNumber) then
         result := FOldBuffer
       else
-        result := ActiveBuffer;
+        result := TRecordBuffer(ActiveBuffer);
   else if not FOpen then
     result := nil
   else
-    result := ActiveBuffer;
+    result := TRecordBuffer(ActiveBuffer);
   end;
 end;
 
-procedure TMDOCustomDataSet.GetBookmarkData(Buffer: PChar; Data: Pointer);
+procedure TMDOCustomDataSet.GetBookmarkData(Buffer: TRecordBuffer; Data: Pointer);
 begin
   Move(PRecordData(Buffer)^.rdRecordNumber, Data^, BookmarkSize);
 end;
 
-function TMDOCustomDataSet.GetBookmarkFlag(Buffer: PChar): TBookmarkFlag;
+function TMDOCustomDataSet.GetBookmarkFlag(Buffer: TRecordBuffer): TBookmarkFlag;
 begin
   result := PRecordData(Buffer)^.rdBookmarkFlag;
 end;
@@ -1794,7 +1801,7 @@ begin
     (Assigned(FUpdateObject));
 end;
 
-function TMDOCustomDataSet.GetCurrentRecord(Buffer: PChar): Boolean;
+function TMDOCustomDataSet.GetCurrentRecord(Buffer: TRecordBuffer): Boolean;
 begin
   if not IsEmpty and (GetBookmarkFlag(ActiveBuffer) = bfCurrent) then
   begin
@@ -1882,7 +1889,7 @@ begin
     result := PRecordData(GetActiveBuf)^.rdRecordNumber + 1;
 end;
 
-function TMDOCustomDataSet.GetRecord(Buffer: PChar; GetMode: TGetMode; DoCheck: 
+function TMDOCustomDataSet.GetRecord(Buffer: TRecordBuffer; GetMode: TGetMode; DoCheck:
         Boolean): TGetResult;
 var
   Accept: Boolean;
@@ -1964,7 +1971,7 @@ begin
   result := FBase.TRHandle;
 end;
 
-procedure TMDOCustomDataSet.InitRecord(Buffer: PChar);
+procedure TMDOCustomDataSet.InitRecord(Buffer: TRecordBuffer);
 begin
   inherited InitRecord(Buffer);
   with PRecordData(Buffer)^ do
@@ -2020,7 +2027,7 @@ end;
 
 procedure TMDOCustomDataSet.InternalCancel;
 var
-  Buff: PChar;
+  Buff: TRecordBuffer;
   CurRec: Integer;
 begin
   inherited InternalCancel;
@@ -2072,7 +2079,7 @@ end;
 
 procedure TMDOCustomDataSet.InternalDelete;
 var
-  Buff: PChar;
+  Buff: TRecordBuffer;
   SetCursor: Boolean;
 begin
   SetCursor := (GetCurrentThreadID = MainThreadID) and (Screen.Cursor = crDefault);
@@ -2162,7 +2169,7 @@ end;
 function TMDOCustomDataSet.InternalGetFieldData(Field: TField; Buffer: 
         Pointer): Boolean;
 var
-  Buff, Data: PChar;
+  Buff, Data: TRecordBuffer;
   CurrentRecord: PRecordData;
 begin
   result := False;
@@ -2199,7 +2206,7 @@ begin
   end;
 end;
 
-function TMDOCustomDataSet.InternalGetRecord(Buffer: PChar; GetMode: TGetMode; 
+function TMDOCustomDataSet.InternalGetRecord(Buffer: TRecordBuffer; GetMode: TGetMode;
         DoCheck: Boolean): TGetResult;
 begin
   result := grError;
@@ -2556,7 +2563,7 @@ begin
   end;
 end;
 
-procedure TMDOCustomDataSet.InternalInitRecord(Buffer: PChar);
+procedure TMDOCustomDataSet.InternalInitRecord(Buffer: TRecordBuffer);
 begin
   CopyRecordBuffer(FModelBuffer, Buffer);
 end;
@@ -2568,7 +2575,7 @@ end;
 
 procedure TMDOCustomDataSet.InternalLast;
 var
-  Buffer: PChar;
+  Buffer: TRecordBuffer;
 begin
   if (FQSelect.EOF) then
     FCurrentRecord := FRecordCount
@@ -2591,7 +2598,7 @@ function TMDOCustomDataSet.InternalLocate(const KeyFields: string; const
         KeyValues: Variant; Options: TLocateOptions): Boolean;
 var
   fl: TList;
-  CurBookmark: string;
+  CurBookmark: TBookmark;
   fld, val: Variant;
   i, fld_cnt: Integer;
 begin
@@ -2736,7 +2743,7 @@ end;
 procedure TMDOCustomDataSet.InternalPost;
 var
   Qry: TMDOSQL;
-  Buff: PChar;
+  Buff: TRecordBuffer;
   SetCursor: Boolean;
   bInserting: Boolean;
 begin
@@ -2906,7 +2913,7 @@ end;
 
 procedure TMDOCustomDataSet.InternalRefreshRow;
 var
-  Buff: PChar;
+  Buff: TRecordBuffer;
   SetCursor: Boolean;
   ofs: DWORD;
   Qry: TMDOSQL;
@@ -2971,8 +2978,8 @@ begin
   NewBuffer := PRecordData(AllocRecordBuffer);
   OldBuffer := PRecordData(AllocRecordBuffer);
   try
-    ReadRecordCache(RecordNumber, PChar(NewBuffer), False);
-    ReadRecordCache(RecordNumber, PChar(OldBuffer), True);
+    ReadRecordCache(RecordNumber, TRecordBuffer(NewBuffer), False);
+    ReadRecordCache(RecordNumber, TRecordBuffer(OldBuffer), True);
     case NewBuffer^.rdCachedUpdateStatus of
       cusInserted:
       begin
@@ -2991,20 +2998,20 @@ begin
     if State in dsEditModes then
       Cancel;
   
-    WriteRecordCache(RecordNumber, PChar(NewBuffer));
+    WriteRecordCache(RecordNumber, TRecordBuffer(NewBuffer));
   
     if (NewBuffer^.rdCachedUpdateStatus = cusUninserted ) then
       ReSync([]);
   finally
-    FreeRecordBuffer(PChar(NewBuffer));
-    FreeRecordBuffer(PChar(OldBuffer));
+    FreeRecordBuffer(TRecordBuffer(NewBuffer));
+    FreeRecordBuffer(TRecordBuffer(OldBuffer));
   end;
 end;
 
 procedure TMDOCustomDataSet.InternalSetFieldData(Field: TField; Buffer: 
         Pointer);
 var
-  Buff, TmpBuff: PChar;
+  Buff, TmpBuff: TRecordBuffer;
 begin
   Buff := GetActiveBuf;
   if Field.FieldNo < 0 then
@@ -3120,7 +3127,7 @@ begin
   end;
 end;
 
-procedure TMDOCustomDataSet.InternalSetToRecord(Buffer: PChar);
+procedure TMDOCustomDataSet.InternalSetToRecord(Buffer: TRecordBuffer);
 begin
   InternalGotoBookmark(@(PRecordData(Buffer)^.rdRecordNumber));
 end;
@@ -3145,7 +3152,7 @@ begin
   Result := Assigned( FQSelect ) and FQSelect.EOF;
 end;
 
-function TMDOCustomDataSet.IsVisible(Buffer: PChar): Boolean;
+function TMDOCustomDataSet.IsVisible(Buffer: TRecordBuffer): Boolean;
 begin
   result := True;
   if not (State = dsOldValue) then
@@ -3158,7 +3165,7 @@ end;
 function TMDOCustomDataSet.Locate(const KeyFields: string; const KeyValues: 
         Variant; Options: TLocateOptions): Boolean;
 var
-  CurBookmark: string;
+  CurBookmark: TBookmark;
 begin
   DisableControls;
   try
@@ -3187,7 +3194,7 @@ function TMDOCustomDataSet.Lookup(const KeyFields: string; const KeyValues:
         Variant; const ResultFields: string): Variant;
 var
   fl: TList;
-  CurBookmark: string;
+  CurBookmark: TBookmark;
 begin
   DisableControls;
   fl := TList.Create;
@@ -3289,7 +3296,7 @@ begin
     Result := '';
 end;
 
-function TMDOCustomDataSet.PsGetTableName: string;
+function TMDOCustomDataSet.PSGetTableName: string;
 begin
   //  if not FInternalPrepared then
   //    InternalPrepare;
@@ -3409,14 +3416,14 @@ begin
   end;
 end;
 
-procedure TMDOCustomDataSet.ReadCache(FCache: PChar; Offset: DWORD; Origin:
-        Integer; Buffer: PChar);
+procedure TMDOCustomDataSet.ReadCache(FCache: PAnsiChar; Offset: DWORD; Origin:
+        Integer; Buffer: TRecordBuffer);
 var
-  pCache: PChar;
+  pCache: PAnsiChar; // Alterado de PChar para PAnsiChar
   bOld: Boolean;
 begin
   bOld := (FCache = FOldBufferCache);
-  pCache := PChar(AdjustPosition(FCache, Offset, Origin));
+  pCache := PAnsiChar(AdjustPosition(FCache, Offset, Origin)); // Cast alterado para PAnsiChar
   if not bOld then
     pCache := FBufferCache + Integer(pCache)
   else
@@ -3426,7 +3433,7 @@ begin
 end;
 
 procedure TMDOCustomDataSet.ReadRecordCache(RecordNumber: Integer; Buffer: 
-        PChar; ReadOldBuffer: Boolean);
+        TRecordBuffer; ReadOldBuffer: Boolean);
 begin
   if FUniDirectional then
     RecordNumber := RecordNumber mod UniCache;
@@ -3497,12 +3504,12 @@ begin
   begin
     Buff := PRecordData(GetActiveBuf);
     InternalRevertRecord(Buff^.rdRecordNumber);
-    ReadRecordCache(Buff^.rdRecordNumber, PChar(Buff), False);
+    ReadRecordCache(Buff^.rdRecordNumber, TRecordBuffer(Buff), False);
     DataEvent(deRecordChange, 0);
   end;
 end;
 
-procedure TMDOCustomDataSet.SaveOldBuffer(Buffer: PChar);
+procedure TMDOCustomDataSet.SaveOldBuffer(Buffer: TRecordBuffer);
 var
   OldBuffer: Pointer;
   
@@ -3534,17 +3541,17 @@ begin
                    OldBuffer);
       end;
     finally
-      FreeRecordBuffer(PChar(OldBuffer));
+      FreeRecordBuffer(TRecordBuffer(OldBuffer));
     end;
   end;
 end;
 
-procedure TMDOCustomDataSet.SetBookmarkData(Buffer: PChar; Data: Pointer);
+procedure TMDOCustomDataSet.SetBookmarkData(Buffer: TRecordBuffer; Data: Pointer);
 begin
   PRecordData(Buffer)^.rdRecordNumber := PInteger(Data)^;
 end;
 
-procedure TMDOCustomDataSet.SetBookmarkFlag(Buffer: PChar; Value: 
+procedure TMDOCustomDataSet.SetBookmarkFlag(Buffer: TRecordBuffer; Value:
         TBookmarkFlag);
 begin
   PRecordData(Buffer)^.rdBookmarkFlag := Value;
@@ -3725,7 +3732,7 @@ begin
     end;
   finally
     if (OldBuffer <> nil) then
-      FreeRecordBuffer(PChar(OldBuffer));
+      FreeRecordBuffer(TRecordBuffer(OldBuffer));
   end;
 end;
 
@@ -3867,7 +3874,7 @@ begin
       rdUpdateStatus := usUnmodified;
       Dec(FDeletedRecords);
     end;
-    WriteRecordCache(rdRecordNumber, PChar(Buff));
+    WriteRecordCache(rdRecordNumber, TRecordBuffer(Buff));
   end;
 end;
 
@@ -3882,15 +3889,15 @@ begin
     result := usUnmodified;
 end;
 
-procedure TMDOCustomDataSet.WriteCache(FCache: PChar; Offset: DWORD; Origin: 
-        Integer; Buffer: PChar);
+procedure TMDOCustomDataSet.WriteCache(FCache: PAnsiChar; Offset: DWORD; Origin:
+        Integer; Buffer: TRecordBuffer);
 var
-  pCache: PChar;
+  pCache: PAnsiChar; // Alterado de PChar para PAnsiChar
   bOld: Boolean;
   dwEnd: DWORD;
 begin
   bOld := (FCache = FOldBufferCache);
-  pCache := PChar(AdjustPosition(FCache, Offset, Origin));
+  pCache := PAnsiChar(AdjustPosition(FCache, Offset, Origin)); // Cast alterado para PAnsiChar
   if not bOld then
     pCache := FBufferCache + Integer(pCache)
   else
@@ -3909,7 +3916,7 @@ begin
 end;
 
 procedure TMDOCustomDataSet.WriteRecordCache(RecordNumber: Integer; Buffer: 
-        PChar);
+        TRecordBuffer);
 begin
   if RecordNumber >= 0 then
   begin

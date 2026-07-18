@@ -23,8 +23,9 @@ uses
   MDOExternals, DB, MDO, MDODatabase, MDOUtils, MDOConst
   {$IFDEF MDO_DELPHI6_UP}
     , Variants
+  {$ELSE}
+    , Variants
   {$ENDIF};
-
 type
   TMDOSQL = class;
   TMDOXSQLDA = class;
@@ -382,9 +383,9 @@ begin
       for i := Length(FractionText) to -Scale -1 do
         PadText := '0' + PadText;
       if Value < 0 then
-        CurrText := '-' + IntToStr(Abs(Value div Scaling)) + DecimalSeparator + PadText + FractionText
+        CurrText := '-' + IntToStr(Abs(Value div Scaling)) + FormatSettings.DecimalSeparator + PadText + FractionText
       else
-        CurrText := IntToStr(Abs(Value div Scaling)) + DecimalSeparator + PadText + FractionText;
+        CurrText := IntToStr(Abs(Value div Scaling)) + FormatSettings.DecimalSeparator + PadText + FractionText;
       try
         result := StrToCurr(CurrText);
       except
@@ -2132,9 +2133,9 @@ end;
 
 function TMDOSQL.GetPlan: string;
 var
-  result_buffer: array[0..16384] of Char;
+  result_buffer: array[0..16384] of AnsiChar; // Mantido como AnsiChar
   result_length, i: Integer;
-  info_request: Char;
+  info_request: AnsiChar; // Mantido como AnsiChar
 begin
   if (not Prepared) or
      (not (FSQLType in [SQLSelect, SQLSelectForUpdate,
@@ -2142,15 +2143,16 @@ begin
        SQLUpdate, SQLDelete])) then
     result := ''
   else begin
-    info_request := Char(isc_info_sql_get_plan);
-    Call(isc_dsql_sql_info(StatusVector, @FHandle, 2, @info_request,
-                           SizeOf(result_buffer), result_buffer), True);
-    if (result_buffer[0] <> Char(isc_info_sql_get_plan)) then
+    info_request := AnsiChar(isc_info_sql_get_plan); // Mantido como AnsiChar
+    // Casts para PChar adicionados na chamada abaixo para satisfazer a assinatura em MDOHeader:
+    Call(isc_dsql_sql_info(StatusVector, @FHandle, 2, PChar(@info_request),
+                           SizeOf(result_buffer), PChar(@result_buffer)), True);
+    if (result_buffer[0] <> AnsiChar(isc_info_sql_get_plan)) then // Mantido como AnsiChar
       MDOError(mdoeUnknownError, [nil]);
     result_length := isc_vax_integer(@result_buffer[1], 2);
     SetString(result, nil, result_length);
     for i := 1 to result_length do
-      result[i] := result_buffer[i + 2];
+      result[i] := Char(result_buffer[i + 2]); // Cast para Char (Unicode) ao mover para a string
     result := Trim(result);
   end;
 end;
@@ -2424,7 +2426,7 @@ begin
           begin
             if cCurChar = '"' then
               iCurParamState := ParamQuoteState
-            else if (cCurChar in ['A'..'Z', 'a'..'z', '0'..'9', '_', '$']) then
+            else if CharInSet(cCurChar, ['A'..'Z', 'a'..'z', '0'..'9', '_', '$']) then // Modificado para CharInSet
                 sParamName := sParamName + cCurChar
             else if FGenerateParamNames then
             begin
@@ -2455,8 +2457,8 @@ begin
           if (iCurParamState <> ParamQuoteState) and
             (iCurState <> DefaultState) then
           begin
-            if not (cNextChar in ['A'..'Z', 'a'..'z',
-                                  '0'..'9', '_', '$']) then
+            if not CharInSet(cNextChar, ['A'..'Z', 'a'..'z',
+                                  '0'..'9', '_', '$']) then // Modificado para CharInSet
             begin
               Inc(i);
               iCurState := DefaultState;

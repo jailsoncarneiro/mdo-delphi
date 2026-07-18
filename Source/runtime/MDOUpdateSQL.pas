@@ -21,6 +21,8 @@ interface
 uses SysUtils, Classes, DB, MDO, MDOCustomDataSet, MDOQuery
   {$IFDEF MDO_DELPHI6_UP}
     , Variants
+  {$ELSE}
+    , Variants
   {$ENDIF};
 
 type
