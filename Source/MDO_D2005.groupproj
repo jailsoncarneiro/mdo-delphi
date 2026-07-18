@@ -1,0 +1,48 @@
+﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <ProjectGuid>{8BEE1D46-FCB9-4694-9235-F9B6835C2D2A}</ProjectGuid>
+    </PropertyGroup>
+    <ItemGroup>
+        <Projects Include="RCLMDO2005.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="DCLMDO2005.dproj">
+            <Dependencies/>
+        </Projects>
+    </ItemGroup>
+    <ProjectExtensions>
+        <Borland.Personality>Default.Personality.12</Borland.Personality>
+        <Borland.ProjectType/>
+        <BorlandProject>
+            <Default.Personality/>
+        </BorlandProject>
+    </ProjectExtensions>
+    <Target Name="RCLMDO2005">
+        <MSBuild Projects="RCLMDO2005.dproj"/>
+    </Target>
+    <Target Name="RCLMDO2005:Clean">
+        <MSBuild Projects="RCLMDO2005.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="RCLMDO2005:Make">
+        <MSBuild Projects="RCLMDO2005.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="DCLMDO2005">
+        <MSBuild Projects="DCLMDO2005.dproj"/>
+    </Target>
+    <Target Name="DCLMDO2005:Clean">
+        <MSBuild Projects="DCLMDO2005.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="DCLMDO2005:Make">
+        <MSBuild Projects="DCLMDO2005.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="Build">
+        <CallTarget Targets="RCLMDO2005;DCLMDO2005"/>
+    </Target>
+    <Target Name="Clean">
+        <CallTarget Targets="RCLMDO2005:Clean;DCLMDO2005:Clean"/>
+    </Target>
+    <Target Name="Make">
+        <CallTarget Targets="RCLMDO2005:Make;DCLMDO2005:Make"/>
+    </Target>
+    <Import Project="$(BDS)\Bin\CodeGear.Group.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Group.Targets')"/>
+</Project>
