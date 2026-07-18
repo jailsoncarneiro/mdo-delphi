@@ -11,12 +11,10 @@ object MDOUpdateSQLEditForm: TMDOUpdateSQLEditForm
   Font.Height = -11
   Font.Name = 'MS Sans Serif'
   Font.Style = []
-  OldCreateOrder = False
   Position = poScreenCenter
   OnCloseQuery = FormCloseQuery
   OnCreate = FormCreate
   OnDestroy = FormDestroy
-  PixelsPerInch = 96
   TextHeight = 13
   object Panel1: TPanel
     Left = 0
@@ -70,6 +68,9 @@ object MDOUpdateSQLEditForm: TMDOUpdateSQLEditForm
     OnChanging = pcoUpdateChanging
     object FieldsPage: TTabSheet
       Caption = 'Options'
+      DesignSize = (
+        535
+        253)
       object gboSQLGeneration: TGroupBox
         Left = 8
         Top = 8
@@ -148,7 +149,6 @@ object MDOUpdateSQLEditForm: TMDOUpdateSQLEditForm
           Top = 40
           Width = 150
           Height = 21
-          ItemHeight = 13
           TabOrder = 0
           OnChange = UpdateTableNameChange
           OnClick = UpdateTableNameClick
@@ -186,6 +186,9 @@ object MDOUpdateSQLEditForm: TMDOUpdateSQLEditForm
     object SQLPage: TTabSheet
       Caption = 'Script'
       ImageIndex = 1
+      DesignSize = (
+        535
+        253)
       object Label4: TLabel
         Left = 8
         Top = 65

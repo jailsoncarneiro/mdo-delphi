@@ -35,14 +35,7 @@ interface
 
 uses Windows, SysUtils, Classes, Graphics, Dialogs, Controls, Forms, TypInfo,
   DB, DBReg, SQLEdit, ColnEdit, FldLinks, MDO, MDOTable, MDODatabase,
-  MDOUpdateSQLEditor, MDOEventsEditor, MDOConst, MDOMisc, MDOScript
-{$IFDEF MDO_DELPHI5}
-  , DsgnIntf
-{$ENDIF}
-{$IFDEF MDO_DELPHI6_UP}
-  , DesignEditors, DesignIntf
-{$ENDIF};
-
+  MDOUpdateSQLEditor, MDOEventsEditor, MDOConst, MDOMisc, MDOScript, DesignEditors, DesignIntf;
 type
 
   { TMDOFileNameProperty

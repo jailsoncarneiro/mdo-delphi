@@ -247,7 +247,7 @@ type
   protected
     property Action: Integer read FAction write SetAction;
   public
-    constructor create(AOwner: TComponent); override;
+    constructor Create(AOwner: TComponent); override;
     function GetNextChunk: string;
     function GetNextLine: string;
     property Eof: Boolean read FEof;
@@ -1960,7 +1960,7 @@ end;
 {
 ************************** TMDOControlAndQueryService **************************
 }
-constructor TMDOControlAndQueryService.create(AOwner: TComponent);
+constructor TMDOControlAndQueryService.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
   FEof := False;
