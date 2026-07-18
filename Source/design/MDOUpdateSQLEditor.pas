@@ -479,18 +479,18 @@ begin
         if not SysLocale.FarEast then
         begin
           Inc(P);
-          while P^ in ['A'..'Z', 'a'..'z', '0'..'9', '_', '.', '"', '$',
-            #127..#255] do
+          while CharInSet(P^, ['A'..'Z', 'a'..'z', '0'..'9', '_', '.', '"', '$',
+            #127..#255]) do
             Inc(P);
         end
         else
         begin
           while TRUE do
           begin
-            if (P^ in ['A'..'Z', 'a'..'z', '0'..'9', '_', '.', '"', '$']) or
+            if (CharInSet(P^, ['A'..'Z', 'a'..'z', '0'..'9', '_', '.', '"', '$'])) or
               IsKatakana(Byte(P^)) then
               Inc(P)
-            else if P^ in LeadBytes then
+            else if CharInSet(P^, LeadBytes) then
               Inc(P, 2)
             else
               Break;
@@ -507,7 +507,7 @@ begin
         if IsParam then
           Inc(P);
         TokenStart := P;
-        while not (P^ in [QuoteChar, #0]) do
+        while not (CharInSet(P^, [QuoteChar, #0])) do
           Inc(P);
         SetString(FTokenString, TokenStart, P - TokenStart);
         Inc(P);
@@ -519,7 +519,7 @@ begin
       begin
         TokenStart := P;
         Inc(P);
-        while P^ in ['0'..'9', '.', 'e', 'E', '+', '-'] do
+        while CharInSet(P^, ['0'..'9', '.', 'e', 'E', '+', '-']) do
           Inc(P);
         SetString(FTokenString, TokenStart, P - TokenStart);
         FToken := stNumber;

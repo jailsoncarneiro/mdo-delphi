@@ -409,9 +409,9 @@ begin
   FInput.Clear;
   ImportIndex := 0;
   FileName := FTokens[1];
-  if FileName[1] in [QUOTE, DBL_QUOTE] then
+  if CharInSet(FileName[1], [QUOTE, DBL_QUOTE]) then
     Delete(FileName, 1, 1);
-  if FileName[Length(FileName)] in [QUOTE, DBL_QUOTE] then
+  if CharInSet(FileName[Length(FileName)], [QUOTE, DBL_QUOTE]) then
     Delete(FileName, Length(FileName), 1);
   
   FInput.LoadFromFile(FileName);
@@ -991,7 +991,7 @@ end;
 function TMDOScript.StripQuote(const Text: string): string;
 begin
   Result := Text;
-  if Result[1] in [Quote, DBL_QUOTE] then
+  if CharInSet(Result[1], [Quote, DBL_QUOTE]) then
   begin
     Delete(Result, 1, 1);
     Delete(Result, Length(Result), 1);

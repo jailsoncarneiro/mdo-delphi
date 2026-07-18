@@ -11,9 +11,7 @@ object MDOServiceEditorForm: TMDOServiceEditorForm
   Font.Height = -11
   Font.Name = 'MS Sans Serif'
   Font.Style = []
-  OldCreateOrder = False
   Position = poScreenCenter
-  PixelsPerInch = 96
   TextHeight = 13
   object GroupBox1: TGroupBox
     Left = 5
@@ -54,7 +52,6 @@ object MDOServiceEditorForm: TMDOServiceEditorForm
       Width = 126
       Height = 21
       Style = csDropDownList
-      ItemHeight = 13
       TabOrder = 0
       OnChange = cbServerChange
       Items.Strings = (
@@ -68,7 +65,6 @@ object MDOServiceEditorForm: TMDOServiceEditorForm
       Height = 21
       Style = csDropDownList
       Enabled = False
-      ItemHeight = 13
       TabOrder = 1
       Items.Strings = (
         'TCP'

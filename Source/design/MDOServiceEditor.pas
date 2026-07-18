@@ -20,10 +20,7 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, MDOServices, MDOConst
-  {$IFDEF MDO_DELPHI6_UP}
-    , Variants
-  {$ENDIF};
+  Dialogs, StdCtrls, MDOServices, MDOConst, Variants;
 
 type
   TMDOServiceEditorForm = class (TForm)
