@@ -1,0 +1,11 @@
+# Delphi compiled and temporary files
+*.dcu
+*.~*
+*.local
+*.identcache
+*.projdata
+*.tvsconfig
+*.stat
+
+# History directories
+**/__history/
